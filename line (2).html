@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一年一班 開學重要須知與準備清單</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        line: {
+                            green: '#06C755',
+                            dark: '#00B900',
+                            bg: '#F3F4F6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen pb-16">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Default Class Notice Data
+        const initialClassData = {
+            className: "一年一班",
+            teacherName: "班導師",
+            startDate: "8/31（一）",
+            dressCodeWeek1: "開學第一週（8/31 ~ 9/4）穿著便服，當週會發下名牌並告知縫剪位置。",
+            dressCodeSchedule: [
+                { day: "週一", dress: "運動服", type: "sport" },
+                { day: "週二", dress: "制服", type: "uniform" },
+                { day: "週三", dress: "便服（有體育課，請穿適合運動服裝與鞋款）", type: "sport" },
+                { day: "週四", dress: "運動服", type: "sport" },
+                { day: "週五", dress: "制服", type: "uniform" }
+            ],
+            documents: [
+                { id: "doc1", name: "含氟漱口水計畫家長同意回條", required: true, deadline: "8/31 開學當日" },
+                { id: "doc2", name: "家庭防災卡（上下聯都要詳填）", required: true, deadline: "8/31 開學當日" },
+                { id: "doc3", name: "學生健康狀況暨緊急事件聯絡表", required: true, deadline: "8/31 開學當日" },
+                { id: "doc4", name: "合作社【新生入社】家長同意書", required: true, deadline: "8/31 開學當日" },
+                { id: "doc5", name: "新生入學口腔檢查通知單回條", required: false, deadline: "9/30 前繳交" }
+            ],
+            supplies: [
+                {
+                    id: "cat1",
+                    category: "日常隨身用品",
+                    icon: "fa-bag-shopping",
+                    color: "text-blue-500",
+                    items: [
+                        { id: "s1", name: "書包", note: "建議選擇雙肩背負、重量輕巧者" },
+                        { id: "s2", name: "可背式水壺", note: "方便隨身攜帶、吊掛椅子上" },
+                        { id: "s3", name: "口罩一盒", note: "放在教室備用" },
+                        { id: "s4", name: "抽取式衛生紙 2 包", note: "及衛生紙收納袋" },
+                        { id: "s5", name: "U型資料夾", note: "用於裝每日通知單與學習單" }
+                    ]
+                },
+                {
+                    id: "cat2",
+                    category: "文具與書寫用具",
+                    icon: "fa-pencil",
+                    color: "text-amber-500",
+                    items: [
+                        { id: "s6", name: "布製或軟質鉛筆盒", note: "⚠️ 勿使用鐵製鉛筆盒，避免掉落發出巨響影響秩序" },
+                        { id: "s7", name: "削好的鉛筆 5 支以上", note: "⚠️ 勿使用自動鉛筆（低年級手部肌肉發展未完全，易斷且吃力）" },
+                        { id: "s8", name: "擦得乾淨的橡皮擦", note: "建議選擇軟質白橡皮擦" },
+                        { id: "s9", name: "彩虹筆 1 支", note: "重點劃記用" },
+                        { id: "s10", name: "直尺 1 支", note: "15 公分左右即可" },
+                        { id: "s11", name: "紅、藍色原子筆各 1 支", note: "⚠️ 勿使用多色按壓筆" }
+                    ]
+                },
+                {
+                    id: "cat3",
+                    category: "美術與美勞用具",
+                    icon: "fa-palette",
+                    color: "text-purple-500",
+                    items: [
+                        { id: "s12", name: "藍色工具箱", note: "用於收納美勞工具，存放在教室置物櫃" },
+                        { id: "s13", name: "彩色筆 & 蠟筆", note: "大面積塗色用" },
+                        { id: "s14", name: "安全剪刀 & 膠水", note: "剪裁與黏貼用" },
+                        { id: "s15", name: "雙面膠 & 泡棉膠", note: "各 1 捲" },
+                        { id: "s16", name: "白膠", note: "建議選擇「廣口瓶附刮棒/刮刀」款式，方便塗抹且不沾手" }
+                    ]
+                },
+                {
+                    id: "cat4",
+                    category: "個人衛生與午睡用品",
+                    icon: "fa-pump-soap",
+                    color: "text-emerald-500",
+                    items: [
+                        { id: "s17", name: "潔牙用具", note: "含牙刷、牙膏，漱口杯直徑請小於 8 公分" },
+                        { id: "s18", name: "午睡枕", note: "擺放於座位角落" },
+                        { id: "s19", name: "備用衣物 1 套", note: "含乾淨上衣、褲子與內褲，意外弄髒時可更換" }
+                    ]
+                }
+            ],
+            notes: "請家長協助孩子準備以上學用品，並建議在所有個人物品上貼上姓名貼或寫上姓名，方便孩子辨識與收納。"
+        };
+
+        function App() {
+            const [mode, setMode] = useState('parent'); // 'parent' or 'teacher'
+            const [data, setData] = useState(initialClassData);
+            const [checkedItems, setCheckedItems] = useState(() => {
+                const saved = localStorage.getItem('school_checklist_state');
+                return saved ? JSON.parse(saved) : {};
+            });
+            const [activeCategory, setActiveCategory] = useState('all');
+            const [showConfirmModal, setShowConfirmModal] = useState(false);
+            const [showLineModal, setShowLineModal] = useState(false);
+            const [toastMessage, setToastMessage] = useState('');
+            
+            // Check current URL safely
+            const getInitialUrl = () => {
+                try {
+                    const href = window.location.href;
+                    if (!href || href.includes('about:') || href.includes('blob:') || href.startsWith('file:')) {
+                        return 'https://your-class-notice.github.io';
+                    }
+                    return href;
+                } catch (e) {
+                    return 'https://your-class-notice.github.io';
+                }
+            };
+
+            const [webpageUrl, setWebpageUrl] = useState(getInitialUrl);
+            const [broadcastTemplateType, setBroadcastTemplateType] = useState('short');
+            const [showDeployGuide, setShowDeployGuide] = useState(false);
+
+            useEffect(() => {
+                localStorage.setItem('school_checklist_state', JSON.stringify(checkedItems));
+            }, [checkedItems]);
+
+            const showToast = (msg) => {
+                setToastMessage(msg);
+                setTimeout(() => setToastMessage(''), 3000);
+            };
+
+            const toggleCheck = (id) => {
+                setCheckedItems(prev => ({ ...prev, [id]: !prev[id] }));
+            };
+
+            const copyToClipboard = (text) => {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('已複製到剪貼簿！');
+                } catch (err) {
+                    showToast('複製失敗，請手動選取複製');
+                }
+                document.body.removeChild(textarea);
+            };
+
+            const generateLineText = () => {
+                const url = webpageUrl || 'https://your-class-notice.github.io';
+                if (broadcastTemplateType === 'short') {
+                    return `【${data.className} 開學重要須知與學用品互動清單】\n\n各位家長您好：\n開學日為 ${data.startDate}！請點擊以下連結查看「開學穿著規定、開學繳交文件與準備清單」，並可在線上勾選確認進度：\n\n👉 ${url}\n\n期待與孩子們相見！ - ${data.teacherName}`;
+                } else if (broadcastTemplateType === 'full') {
+                    return `📢 【${data.className} 開學重要通知】\n\n親愛的家長您好：\n歡迎加入 ${data.className}！為幫助孩子順利銜接開學，請撥冗閱讀線上互動清單：\n\n🗓️ 開學日：${data.startDate}\n👕 第一週服裝：${data.dressCodeWeek1}\n📝 當日必繳文件：共 ${data.documents.filter(d=>d.required).length} 項必繳項目\n🎒 個人學用品：包含日常用品、文具與美勞用具\n\n👇 點擊下方網頁連結開始清單對照與勾選：\n${url}\n\n如有任何問題，歡迎隨時於班級群組提出討論！`;
+                } else {
+                    return `⏰ 【${data.className} 開學準備溫馨催繳提醒】\n\n各位家長好：\n開學日（${data.startDate}）即將到來！請記得打開互動清單網頁，核對孩子的文件與學用品是否已全數備齊：\n\n🔗 班級專用清單連結：\n${url}\n\n完成後可於網頁底部點擊「完成準備」回報導師，感謝您的協助！`;
+                }
+            };
+
+            const lineBroadcastText = generateLineText();
+            // Standard LINE Share URI Scheme
+            const lineShareUrl = `https://line.me/R/msg/text/?${encodeURIComponent(lineBroadcastText)}`;
+            const isTestUrl = webpageUrl.includes('github.io') || webpageUrl.includes('your-class-notice') || webpageUrl.includes('localhost');
+
+            const allItems = [
+                ...data.documents.map(d => d.id),
+                ...data.supplies.flatMap(c => c.items.map(i => i.id))
+            ];
+            const completedCount = allItems.filter(id => checkedItems[id]).length;
+            const totalCount = allItems.length;
+            const progressPercent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+            const handleFinishReport = () => {
+                if (window.confetti) {
+                    window.confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } });
+                }
+                setShowConfirmModal(true);
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col max-w-2xl mx-auto bg-white shadow-xl">
+                    
+                    <header className="bg-slate-900 text-white p-4 sticky top-0 z-30 shadow-md flex justify-between items-center">
+                        <div className="flex items-center space-x-2.5">
+                            <div className="bg-line-green text-white p-2 rounded-xl flex items-center justify-center">
+                                <i className="fa-solid fa-graduation-cap text-lg"></i>
+                            </div>
+                            <div>
+                                <h1 className="font-bold text-base leading-tight flex items-center gap-2">
+                                    {data.className} 開學須知網頁
+                                </h1>
+                                <p className="text-[11px] text-slate-400">LINE 官方帳號廣播 & 互動清單</p>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <button
+                                onClick={() => setShowLineModal(true)}
+                                className="bg-line-green hover:bg-line-dark text-white text-xs px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 shadow-sm transition"
+                                title="產生 LINE 廣播連結與訊息"
+                            >
+                                <i className="fa-brands fa-line text-sm"></i>
+                                LINE 廣播
+                            </button>
+
+                            <button
+                                onClick={() => setMode(mode === 'parent' ? 'teacher' : 'parent')}
+                                className="text-xs bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1"
+                            >
+                                <i className={`fa-solid ${mode === 'parent' ? 'fa-pen-to-square' : 'fa-mobile-screen'}`}></i>
+                                {mode === 'parent' ? '導師設定' : '家長預覽'}
+                            </button>
+                        </div>
+                    </header>
+
+                    {isTestUrl && mode === 'parent' && (
+                        <div className="bg-amber-500 text-white px-4 py-2 text-xs flex justify-between items-center shadow-inner">
+                            <span className="flex items-center gap-1.5 font-medium">
+                                <i className="fa-solid fa-triangle-exclamation"></i>
+                                目前為範例預覽狀態！家長若要點擊連結開啟，需先將網頁部署上線。
+                            </span>
+                            <button 
+                                onClick={() => setShowDeployGuide(true)}
+                                className="bg-amber-700 hover:bg-amber-800 text-white px-2.5 py-1 rounded-md text-[11px] font-bold underline whitespace-nowrap ml-2"
+                            >
+                                免費部署教學
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Toast Notification */}
+                    {toastMessage && (
+                        <div className="fixed bottom-5 right-5 z-50 bg-slate-800 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center space-x-3 border border-slate-700">
+                            <i className="fa-solid fa-circle-check text-line-green text-xl"></i>
+                            <span className="text-sm font-medium">{toastMessage}</span>
+                        </div>
+                    )}
+
+                    {mode === 'parent' ? (
+                        <main className="p-4 space-y-6 flex-1">
+
+                            {/* Welcome Banner */}
+                            <div className="bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-2xl p-5 shadow-lg relative overflow-hidden">
+                                <div className="relative z-10 space-y-2">
+                                    <span className="bg-white/20 text-white text-[11px] px-2.5 py-0.5 rounded-full font-medium inline-block">
+                                        📢 官方通知 · 開學日 {data.startDate}
+                                    </span>
+                                    <h2 className="text-xl font-bold">親愛的家長您好！</h2>
+                                    <p className="text-xs text-emerald-50 leading-relaxed">
+                                        歡迎加入 {data.className}！為協助孩子順利適應新學期，請撥冗閱讀以下服裝規定，並照下方清單打勾準備學用品與文件。
+                                    </p>
+                                </div>
+                                <i className="fa-solid fa-apple-whole absolute -right-4 -bottom-4 text-white/10 text-9xl"></i>
+                            </div>
+
+                            {/* Progress Bar Widget */}
+                            <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2 shadow-sm">
+                                <div className="flex justify-between items-center">
+                                    <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                        <i className="fa-solid fa-list-check text-emerald-600"></i>
+                                        開學準備進度
+                                    </span>
+                                    <span className="text-xs font-extrabold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                                        {completedCount} / {totalCount} 項目 ({progressPercent}%)
+                                    </span>
+                                </div>
+                                <div className="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
+                                    <div
+                                        className="bg-line-green h-full transition-all duration-500 rounded-full"
+                                        style={{ width: `${progressPercent}%` }}
+                                    ></div>
+                                </div>
+                                {progressPercent === 100 && (
+                                    <p className="text-[11px] text-emerald-700 font-bold text-center pt-1 animate-pulse">
+                                        🎉 太棒了！您已準備好所有開學物品與文件！
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                                <h3 className="font-bold text-sm text-slate-800 flex items-center gap-2 pb-2 border-b">
+                                    <i className="fa-solid fa-shirt text-emerald-600"></i>
+                                    服裝穿著規定＆課表說明
+                                </h3>
+
+                                <div className="bg-amber-50 border border-amber-200 p-3 rounded-xl text-xs text-amber-900 leading-relaxed">
+                                    <div className="font-bold mb-0.5 flex items-center gap-1">
+                                        <i className="fa-solid fa-star text-amber-500"></i> 第一週穿著（{data.startDate}）
+                                    </div>
+                                    <p>{data.dressCodeWeek1}</p>
+                                </div>
+
+                                <div className="space-y-1.5 pt-1">
+                                    <div className="text-xs font-semibold text-slate-500 mb-2">第二週起（正式課表服裝）：</div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        {data.dressCodeSchedule.map((item, idx) => (
+                                            <div key={idx} className="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs">
+                                                <span className="font-bold text-slate-700">{item.day}</span>
+                                                <span className={`px-2 py-0.5 rounded font-medium ${item.type === 'sport' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700'}`}>
+                                                    {item.dress}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                                <div className="flex justify-between items-center pb-2 border-b">
+                                    <h3 className="font-bold text-sm text-slate-800 flex items-center gap-2">
+                                        <i className="fa-solid fa-file-contract text-blue-600"></i>
+                                        {data.startDate} 當天需繳交文件 ({data.documents.length} 項)
+                                    </h3>
+                                </div>
+
+                                <div className="space-y-2">
+                                    {data.documents.map((doc) => {
+                                        const isChecked = !!checkedItems[doc.id];
+                                        return (
+                                            <div
+                                                key={doc.id}
+                                                onClick={() => toggleCheck(doc.id)}
+                                                className={`p-3 rounded-xl border cursor-pointer transition flex items-center justify-between ${isChecked ? 'bg-emerald-50/60 border-emerald-300' : 'bg-slate-50 border-slate-200 hover:border-slate-300'}`}
+                                            >
+                                                <div className="flex items-center gap-3">
+                                                    <div className={`w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold transition ${isChecked ? 'bg-line-green text-white' : 'border-2 border-slate-300 bg-white'}`}>
+                                                        {isChecked && <i className="fa-solid fa-check"></i>}
+                                                    </div>
+                                                    <div>
+                                                        <p className={`text-xs font-semibold ${isChecked ? 'line-through text-slate-400' : 'text-slate-800'}`}>
+                                                            {doc.name}
+                                                        </p>
+                                                        <span className="text-[10px] text-slate-500">{doc.deadline}</span>
+                                                    </div>
+                                                </div>
+                                                {doc.required && (
+                                                    <span className="text-[10px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded font-medium">必繳</span>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
+                                <div className="space-y-2">
+                                    <h3 className="font-bold text-sm text-slate-800 flex items-center gap-2">
+                                        <i className="fa-solid fa-boxes-packing text-amber-500"></i>
+                                        個人學用品準備清單
+                                    </h3>
+                                    <p className="text-xs text-amber-900 bg-amber-50 p-2.5 rounded-xl border border-amber-200 leading-relaxed">
+                                        💡 <b>家長小提醒：</b>{data.notes}
+                                    </p>
+                                </div>
+
+                                <div className="flex gap-1.5 overflow-x-auto custom-scrollbar pb-1 text-xs">
+                                    <button
+                                        onClick={() => setActiveCategory('all')}
+                                        className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition ${activeCategory === 'all' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                                    >
+                                        全部項目
+                                    </button>
+                                    {data.supplies.map(cat => (
+                                        <button
+                                            key={cat.id}
+                                            onClick={() => setActiveCategory(cat.id)}
+                                            className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition ${activeCategory === cat.id ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                                        >
+                                            {cat.category}
+                                        </button>
+                                    ))}
+                                </div>
+
+                                <div className="space-y-4">
+                                    {data.supplies
+                                        .filter(cat => activeCategory === 'all' || activeCategory === cat.id)
+                                        .map(cat => (
+                                            <div key={cat.id} className="space-y-2">
+                                                <h4 className="text-xs font-bold text-slate-700 flex items-center gap-1.5 pt-1">
+                                                    <i className={`fa-solid ${cat.icon} ${cat.color}`}></i>
+                                                    {cat.category}
+                                                </h4>
+                                                <div className="space-y-2">
+                                                    {cat.items.map(item => {
+                                                        const isChecked = !!checkedItems[item.id];
+                                                        return (
+                                                            <div
+                                                                key={item.id}
+                                                                onClick={() => toggleCheck(item.id)}
+                                                                className={`p-3 rounded-xl border cursor-pointer transition flex items-start gap-3 ${isChecked ? 'bg-emerald-50/60 border-emerald-300' : 'bg-slate-50 border-slate-200 hover:border-slate-300'}`}
+                                                            >
+                                                                <div className={`w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold mt-0.5 transition ${isChecked ? 'bg-line-green text-white' : 'border-2 border-slate-300 bg-white'}`}>
+                                                                    {isChecked && <i className="fa-solid fa-check"></i>}
+                                                                </div>
+                                                                <div className="flex-1">
+                                                                    <p className={`text-xs font-bold ${isChecked ? 'line-through text-slate-400' : 'text-slate-800'}`}>
+                                                                        {item.name}
+                                                                    </p>
+                                                                    {item.note && (
+                                                                        <p className={`text-[11px] mt-0.5 leading-tight ${item.note.includes('⚠️') ? 'text-red-500 font-medium' : 'text-slate-500'}`}>
+                                                                            {item.note}
+                                                                        </p>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            </div>
+                                        ))}
+                                </div>
+                            </div>
+
+                            <div className="pt-2">
+                                <button
+                                    onClick={handleFinishReport}
+                                    className="w-full bg-line-green hover:bg-line-dark text-white font-bold py-3.5 rounded-2xl shadow-lg transition active:scale-95 flex items-center justify-center gap-2 text-sm"
+                                >
+                                    <i className="fa-solid fa-paper-plane"></i>
+                                    完成準備！點擊確認回報導師
+                                </button>
+                            </div>
+
+                        </main>
+                    ) : (
+                        <main className="p-4 space-y-6 flex-1 bg-slate-50">
+                            
+                            <div className="bg-gradient-to-br from-emerald-900 to-slate-900 text-white p-5 rounded-2xl shadow-md space-y-3">
+                                <div className="flex justify-between items-start">
+                                    <div>
+                                        <span className="bg-line-green text-white text-[10px] font-bold px-2 py-0.5 rounded-md uppercase">
+                                            LINE 廣播中心
+                                        </span>
+                                        <h2 className="text-base font-bold mt-1">產生群發文字與 LINE 連結</h2>
+                                    </div>
+                                    <i className="fa-brands fa-line text-4xl text-line-green"></i>
+                                </div>
+                                <p className="text-xs text-slate-300">
+                                    設定發布網址與選取文案模版，轉換為帶有班級網頁連結的 LINE 群發訊息！
+                                </p>
+                                <button
+                                    onClick={() => setShowLineModal(true)}
+                                    className="w-full bg-line-green hover:bg-line-dark text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow"
+                                >
+                                    <i className="fa-solid fa-share-nodes"></i>
+                                    開啟 LINE 廣播與連結產生器
+                                </button>
+                            </div>
+
+                            <div className="bg-white p-4 rounded-2xl border border-slate-200 space-y-4">
+                                <h2 className="font-bold text-sm text-slate-800 border-b pb-2 flex items-center gap-2">
+                                    <i className="fa-solid fa-sliders text-emerald-600"></i>
+                                    導師自訂班級資訊
+                                </h2>
+
+                                <div className="space-y-3 text-xs">
+                                    <div>
+                                        <label className="block font-semibold text-slate-600 mb-1">班級名稱</label>
+                                        <input
+                                            type="text"
+                                            value={data.className}
+                                            onChange={(e) => setData({ ...data, className: e.target.value })}
+                                            className="w-full p-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block font-semibold text-slate-600 mb-1">導師稱呼</label>
+                                        <input
+                                            type="text"
+                                            value={data.teacherName}
+                                            onChange={(e) => setData({ ...data, teacherName: e.target.value })}
+                                            className="w-full p-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block font-semibold text-slate-600 mb-1">開學日期</label>
+                                        <input
+                                            type="text"
+                                            value={data.startDate}
+                                            onChange={(e) => setData({ ...data, startDate: e.target.value })}
+                                            className="w-full p-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block font-semibold text-slate-600 mb-1">開學第一週穿著說明</label>
+                                        <input
+                                            type="text"
+                                            value={data.dressCodeWeek1}
+                                            onChange={(e) => setData({ ...data, dressCodeWeek1: e.target.value })}
+                                            className="w-full p-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block font-semibold text-slate-600 mb-1">正式網頁部署網址 (用於 LINE 廣播群發點擊)</label>
+                                        <div className="flex gap-2">
+                                            <input
+                                                type="text"
+                                                value={webpageUrl}
+                                                onChange={(e) => setWebpageUrl(e.target.value)}
+                                                placeholder="請貼上您的網站網址（如 GitHub Pages 或 Tiiny.host 網址）"
+                                                className="flex-1 p-2 border border-slate-300 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowDeployGuide(true)}
+                                                className="bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-300 font-bold px-3 py-2 rounded-lg text-xs flex items-center gap-1 whitespace-nowrap"
+                                            >
+                                                <i className="fa-solid fa-rocket"></i>
+                                                上線教學
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="pt-2 border-t flex gap-2">
+                                    <button
+                                        onClick={() => {
+                                            setMode('parent');
+                                            showToast('班級資訊已儲存並更新預覽！');
+                                        }}
+                                        className="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs"
+                                    >
+                                        儲存並切換家長預覽
+                                    </button>
+                                </div>
+                            </div>
+                        </main>
+                    )}
+
+                    {showLineModal && (
+                        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+                            <div className="bg-white rounded-3xl max-w-lg w-full p-5 space-y-4 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+                                
+                                <div className="flex justify-between items-center border-b pb-3">
+                                    <div className="flex items-center gap-2">
+                                        <i className="fa-brands fa-line text-2xl text-line-green"></i>
+                                        <div>
+                                            <h3 className="font-bold text-base text-slate-900">LINE 群發通知與連結產生器</h3>
+                                            <p className="text-[11px] text-slate-500">複製群發文案或點擊按鈕直接開啟 LINE 傳送</p>
+                                        </div>
+                                    </div>
+                                    <button
+                                        onClick={() => setShowLineModal(false)}
+                                        className="text-slate-400 hover:text-slate-600 text-lg w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100"
+                                    >
+                                        <i className="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+
+                                <div className="space-y-4 overflow-y-auto custom-scrollbar pr-1 text-xs flex-1">
+                                    
+                                    <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-1.5">
+                                        <label className="font-bold text-slate-700 flex items-center justify-between">
+                                            <span className="flex items-center gap-1.5">
+                                                <i className="fa-solid fa-link text-emerald-600"></i>
+                                                廣播帶入的網頁連結：
+                                            </span>
+                                            {isTestUrl && (
+                                                <button
+                                                    onClick={() => setShowDeployGuide(true)}
+                                                    className="text-[10px] text-amber-700 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-2 py-0.5 rounded font-bold underline flex items-center gap-1"
+                                                >
+                                                    <i className="fa-solid fa-circle-exclamation"></i>
+                                                    範例網址會失效！點此看免費上線教學
+                                                </button>
+                                            )}
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={webpageUrl}
+                                            onChange={(e) => setWebpageUrl(e.target.value)}
+                                            placeholder="請輸入部署後的網址 (例如 https://class101.github.io)"
+                                            className="w-full p-2 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
+                                        />
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label className="font-bold text-slate-700">選擇廣播文案風格：</label>
+                                        <div className="grid grid-cols-3 gap-2">
+                                            <button
+                                                onClick={() => setBroadcastTemplateType('short')}
+                                                className={`p-2 rounded-xl font-medium border text-center transition ${broadcastTemplateType === 'short' ? 'bg-emerald-50 border-emerald-500 text-emerald-700 font-bold' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}`}
+                                            >
+                                                簡短清爽版
+                                            </button>
+                                            <button
+                                                onClick={() => setBroadcastTemplateType('full')}
+                                                className={`p-2 rounded-xl font-medium border text-center transition ${broadcastTemplateType === 'full' ? 'bg-emerald-50 border-emerald-500 text-emerald-700 font-bold' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}`}
+                                            >
+                                                完整細節版
+                                            </button>
+                                            <button
+                                                onClick={() => setBroadcastTemplateType('reminder')}
+                                                className={`p-2 rounded-xl font-medium border text-center transition ${broadcastTemplateType === 'reminder' ? 'bg-emerald-50 border-emerald-500 text-emerald-700 font-bold' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}`}
+                                            >
+                                                開學催繳提醒
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <div className="flex justify-between items-center">
+                                            <label className="font-bold text-slate-700">廣播訊息文案預覽：</label>
+                                            <button
+                                                onClick={() => copyToClipboard(lineBroadcastText)}
+                                                className="text-emerald-600 hover:text-emerald-700 font-bold text-[11px] flex items-center gap-1"
+                                            >
+                                                <i className="fa-regular fa-copy"></i> 複製文字
+                                            </button>
+                                        </div>
+                                        <textarea
+                                            readOnly
+                                            rows="6"
+                                            value={lineBroadcastText}
+                                            className="w-full p-3 bg-slate-900 text-emerald-400 font-mono rounded-2xl border border-slate-800 leading-relaxed text-xs outline-none"
+                                        ></textarea>
+                                    </div>
+
+                                    <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200 flex items-center gap-4">
+                                        <img
+                                            src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(webpageUrl)}`}
+                                            alt="網頁 QR Code"
+                                            className="w-16 h-16 rounded-lg border bg-white p-1"
+                                        />
+                                        <div className="space-y-1 flex-1">
+                                            <h4 className="font-bold text-slate-800">網頁對應 QR Code</h4>
+                                            <p className="text-[11px] text-slate-500">
+                                                可截圖或印製於聯絡簿或開學簡報，供家長掃描。
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <div className="pt-2 border-t flex gap-2">
+                                    <button
+                                        onClick={() => copyToClipboard(lineBroadcastText)}
+                                        className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5"
+                                    >
+                                        <i className="fa-regular fa-copy"></i>
+                                        複製文案
+                                    </button>
+                                    
+                                    <a
+                                        href={lineShareUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex-1 bg-line-green hover:bg-line-dark text-white font-bold py-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow"
+                                    >
+                                        <i className="fa-brands fa-line text-base"></i>
+                                        一鍵群發至 LINE
+                                    </a>
+                                </div>
+
+                            </div>
+                        </div>
+                    )}
+
+                    {showConfirmModal && (
+                        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+                            <div className="bg-white rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+                                <div className="w-16 h-16 bg-emerald-100 text-line-green rounded-full flex items-center justify-center mx-auto text-3xl">
+                                    <i className="fa-solid fa-circle-check"></i>
+                                </div>
+                                <div>
+                                    <h3 className="font-bold text-lg text-slate-900">準備完成！</h3>
+                                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                                        太棒了！您已經替孩子準備好 {data.className} 開學所需的文件與學用品。期待在開學日相見！
+                                    </p>
+                                </div>
+                                <div className="bg-slate-50 p-3 rounded-2xl text-xs text-slate-600 border border-slate-100">
+                                    進度：<b>{completedCount} / {totalCount}</b> 項已勾選確認
+                                </div>
+                                <button
+                                    onClick={() => setShowConfirmModal(false)}
+                                    className="w-full bg-line-green hover:bg-line-dark text-white font-bold py-2.5 rounded-xl text-xs transition"
+                                >
+                                    好的，返回頁面
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {showDeployGuide && (
+                        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+                            <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col text-slate-800">
+                                <div className="flex justify-between items-center border-b pb-3">
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg">
+                                            <i className="fa-solid fa-rocket"></i>
+                                        </div>
+                                        <div>
+                                            <h3 className="font-bold text-base text-slate-900">如何取得可給家長開啟的真實網址？</h3>
+                                            <p className="text-[11px] text-slate-500">免費且不需要複雜設定的 2 種上線方式</p>
+                                        </div>
+                                    </div>
+                                    <button
+                                        onClick={() => setShowDeployGuide(false)}
+                                        className="text-slate-400 hover:text-slate-600 text-lg w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100"
+                                    >
+                                        <i className="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+
+                                <div className="space-y-4 overflow-y-auto custom-scrollbar pr-1 text-xs leading-relaxed flex-1">
+                                    <div className="bg-amber-50 border border-amber-200 text-amber-900 p-3 rounded-2xl">
+                                        <p className="font-bold flex items-center gap-1 mb-1">
+                                            <i className="fa-solid fa-lightbulb text-amber-600"></i>
+                                            為什麼原連結會出錯？
+                                        </p>
+                                        `your-class-notice.github.io` 是示範用的佔位網址。需要將這個 `index.html` 檔案上傳到免費網頁代管空間，就能獲得讓家長開啟的真實網址。
+                                    </div>
+
+                                    <div className="border border-slate-200 rounded-2xl p-4 bg-slate-50 space-y-2">
+                                        <div className="flex items-center justify-between">
+                                            <span className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                                                <span className="w-5 h-5 bg-emerald-600 text-white rounded-full flex items-center justify-center text-[11px]">1</span>
+                                                方式一：使用 Tiiny.host (最快 1 分鐘)
+                                            </span>
+                                            <span className="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-bold">推薦新手</span>
+                                        </div>
+                                        <ol className="list-decimal list-inside space-y-1 text-slate-600 pl-1">
+                                            <li>儲存並下載目前的 <code className="bg-slate-200 px-1 rounded text-slate-800">index.html</code> 檔案。</li>
+                                            <li>開啟免費部署網站 <a href="https://tiiny.host" target="_blank" rel="noreferrer" className="text-emerald-600 font-bold underline">tiiny.host</a>。</li>
+                                            <li>將 <code className="bg-slate-200 px-1 rounded text-slate-800">index.html</code> 拖曳上傳，設定班級網址（如 <code className="bg-slate-200 px-1 rounded text-slate-800">class101</code>）。</li>
+                                            <li>按下 Publish 取得網址，貼回導師設定中的「正式網頁部署網址」即可。</li>
+                                        </ol>
+                                    </div>
+
+                                    <div className="border border-slate-200 rounded-2xl p-4 bg-slate-50 space-y-2">
+                                        <div className="flex items-center justify-between">
+                                            <span className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+                                                <span className="w-5 h-5 bg-blue-600 text-white rounded-full flex items-center justify-center text-[11px]">2</span>
+                                                方式二：使用 GitHub Pages (永久免費)
+                                            </span>
+                                            <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded font-bold">學校常用</span>
+                                        </div>
+                                        <ol className="list-decimal list-inside space-y-1 text-slate-600 pl-1">
+                                            <li>在 <a href="https://github.com" target="_blank" rel="noreferrer" className="text-blue-600 font-bold underline">GitHub</a> 建立公用儲存庫。</li>
+                                            <li>上傳此 <code className="bg-slate-200 px-1 rounded text-slate-800">index.html</code> 檔案。</li>
+                                            <li>在 Settings &gt; Pages 中將 Source 設定為 <code className="bg-slate-200 px-1 rounded text-slate-800">main</code> 分支並儲存。</li>
+                                            <li>約 1 分鐘後即可獲得專屬網址。</li>
+                                        </ol>
+                                    </div>
+                                </div>
+
+                                <div className="pt-2 border-t">
+                                    <button
+                                        onClick={() => setShowDeployGuide(false)}
+                                        className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs transition"
+                                    >
+                                        知道了，返回設定網址
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
